@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pearl Breaker</title>
-<meta name="claude:search" content="Pearl Breaker is a small arcade game in the Breakout or brick-breaker genre, set on a bright seabed. A crab holds up a driftwood plank and the player moves it by mouse, touch or arrow keys to bounce a pearl into walls of coloured coral. It has eight reefs, falling bubbles with power-ups, combos, lives and a best score.">
+<meta name="claude:search" content="Pearl Breaker is a small arcade game in the Breakout or brick-breaker genre, set on a bright seabed. A black and white tuxedo cat in an air bubble holds up a driftwood plank and the player moves it by mouse, touch or arrow keys to bounce a pearl into walls of coloured coral. It has eight reefs, falling bubbles with power-ups, combos, lives and a best score.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -34,11 +34,11 @@ body{touch-action:none}
 <main id="main">
 <header><h1>Pearl Breaker</h1><button id="mute" aria-pressed="false">Mute</button><button id="pause">Pause</button></header>
 <div id="wrap">
-<canvas id="c" aria-label="Game area: a crab bouncing a pearl into coral blocks"></canvas>
+<canvas id="c" aria-label="Game area: a tuxedo cat bouncing a pearl into coral blocks"></canvas>
 <div id="hud"><span>Score <b id="score">0</b></span><span>Reef <b id="level">1</b></span><span>Pearls <b id="lives">3</b></span><span>Best <b id="best">0</b></span></div>
 <div id="ov"><div>
 <h2 id="ovT">Pearl Breaker</h2>
-<p id="ovP">Help the crab bounce the pearl and clear the coral. Catch falling bubbles for power-ups. Where the pearl lands on the plank sets its angle.</p>
+<p id="ovP">Help the cat bounce the pearl and clear the coral. Catch falling bubbles for power-ups. Where the pearl lands on the plank sets its angle.</p>
 <button id="go">Play</button>
 </div></div>
 </div>
@@ -227,7 +227,7 @@ addEventListener('pointermove',e=>{
   if(e.pointerType!=='touch')tx=toX(e);
   else if(touch&&touch.id===e.pointerId){const x=toX(e);tx=Math.max(0,Math.min(W,tx+(x-touch.x)*1.25));if(Math.abs(x-touch.x0)>14)touch.moved=true;touch.x=x}
 });
-// Touch drags from wherever the finger lands, so it never covers the crab. A tap launches.
+// Touch drags from wherever the finger lands, so it never covers the cat. A tap launches.
 addEventListener('pointerdown',e=>{
   if(e.target.closest('button')||state!=='play')return;
   if(e.pointerType==='touch'){const x=toX(e);touch={id:e.pointerId,x,x0:x,moved:false}}
@@ -314,22 +314,37 @@ function brick(k){
   }
   cx.globalAlpha=.5;box(cx,x+6,y+2,w-12,3,2,'#fff');cx.globalAlpha=k.flash*.8;if(k.flash)box(cx,x,y,w,h,7,'#fff');cx.globalAlpha=1;
 }
-function crab(){
-  const y=PY,b=balls[0],t=calm?0:clock,walk=Math.sin(px/9)*4;
-  cx.strokeStyle='#c22f49';cx.lineWidth=5;cx.lineCap='round';
-  for(const s of[-1,1])for(let i=0;i<3;i++){const q=walk*(i%2?1:-1);cx.beginPath();cx.moveTo(px+s*20,y+40+i*4);cx.lineTo(px+s*(38+i*2),y+36+i*7);cx.lineTo(px+s*(44-i*3)+q,y+54+i*3);cx.stroke()}
-  const arm=pw/2-22;cx.lineWidth=8;cx.strokeStyle='#ff5d6c';
-  for(const s of[-1,1]){cx.beginPath();cx.moveTo(px+s*24,y+38);cx.quadraticCurveTo(px+s*(arm+6),y+42,px+s*arm,y+20);cx.stroke()}
-  cx.fillStyle='#c22f49';cx.beginPath();cx.ellipse(px,y+42,32,17,0,0,7);cx.fill();
-  cx.fillStyle='#ff5d6c';cx.beginPath();cx.ellipse(px,y+39,32,16,0,0,7);cx.fill();
-  let ex=0,ey=-1;if(b){const n=Math.hypot(b.x-px,b.y-y-25)||1;ex=(b.x-px)/n;ey=(b.y-y-25)/n}
-  for(const s of[-1,1]){circ(cx,px+s*11,y+27,8,'#fff');circ(cx,px+s*11+ex*3.4,y+27+ey*3.4,4,'#1c1230')}
-  cx.strokeStyle='#7a1530';cx.lineWidth=2.5;cx.beginPath();
-  if(clearT>0||state==='play'&&combo>3)cx.arc(px,y+41,7,0,Math.PI);else cx.arc(px,y+38,8,.5,Math.PI-.5);cx.stroke();
-  // driftwood plank, then the claws gripping it
+function cat(){
+  const y=PY,b=balls[0],t=calm?0:clock,walk=Math.sin(px/9)*4,arm=pw/2-22,wag=Math.sin(t*2.4)*7;
+  const FUR='#34354d',LINE='#15142e',SNOW='#fffaf0',EYE='#c8ea6a';
+  const line=(w,c,f)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();f();cx.stroke()};
+  const egg=(x,y,rx,ry,c)=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,7);cx.fill()};
+  const tri=(c,...q)=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(q[2],q[3]);cx.lineTo(q[4],q[5]);cx.fill()};
+  // tail with a white tip, feet in white socks, arms up to the plank
+  const tail=()=>{cx.moveTo(px+12,y+62);cx.bezierCurveTo(px+36,y+68,px+36,y+44,px+44+wag,y+38)};
+  line(10,LINE,tail);line(7,FUR,tail);line(7,SNOW,()=>{cx.moveTo(px+41+wag*.8,y+41);cx.lineTo(px+44+wag,y+38)});
+  const arms=()=>{for(const s of[-1,1]){cx.moveTo(px+s*12,y+54);cx.quadraticCurveTo(px+s*(arm+2),y+50,px+s*arm,y+19)}};
+  line(11,LINE,arms);line(8,FUR,arms);
+  egg(px,y+58,18,13.5,LINE);egg(px,y+58,16,11.5,FUR);egg(px,y+57,8,10,SNOW);
+  for(const s of[-1,1]){const q=px+s*10+walk*s,u=y+68-Math.max(0,walk*s)*.8;egg(q,u,8,5.5,LINE);egg(q,u,6.2,3.8,SNOW)}
+  // ears and head
+  const hy=y+37;
+  for(const s of[-1,1]){tri(LINE,px+s*3,hy-10,px+s*20,hy-24,px+s*22,hy-2);tri(FUR,px+s*5,hy-9,px+s*18.5,hy-20.5,px+s*19.5,hy-2);tri('#ffa9a8',px+s*11,hy-11,px+s*16.8,hy-16.5,px+s*17,hy-8)}
+  egg(px,hy,22,16.5,LINE);egg(px,hy,20,14.5,FUR);
+  egg(px,hy+7.5,11.5,6.5,SNOW);tri(SNOW,px-5,hy+5,px,hy-13,px+5,hy+5);
+  let ex=0,ey=-1;if(b){const n=Math.hypot(b.x-px,b.y-hy)||1;ex=(b.x-px)/n;ey=(b.y-hy)/n}
+  for(const s of[-1,1]){egg(px+s*9.5,hy-1,5.2,5.8,EYE);egg(px+s*9.5+ex*1.9,hy-1+ey*1.8,2.6,3.9,LINE);circ(cx,px+s*9.5+ex*1.9+1,hy-2.6+ey*1.8,1.1,'#fff')}
+  tri('#f0718a',px-2.5,hy+3.5,px+2.5,hy+3.5,px,hy+6.5);
+  if(clearT>0||state==='play'&&combo>3){cx.fillStyle='#7a1530';cx.beginPath();cx.arc(px,hy+7.5,4,0,Math.PI);cx.fill()}
+  else line(1.6,LINE,()=>{for(const s of[-1,1]){cx.moveTo(px+s*2.3+2.3,hy+7);cx.arc(px+s*2.3,hy+7,2.3,0,Math.PI)}});
+  line(1.3,'#dfe8ff',()=>{for(const s of[-1,1])for(const d of[-1,1]){cx.moveTo(px+s*12,hy+6+d*1.5);cx.lineTo(px+s*21,hy+6+d*3.5)}});
+  // the bubble of air that lets a cat live down here
+  cx.globalAlpha=.16;circ(cx,px,hy,28,'#e9ffff');cx.globalAlpha=.75;
+  line(1.8,'#fff',()=>cx.arc(px,hy,28,0,7));line(3.5,'#fff',()=>cx.arc(px,hy,23.5,3.5,4.2));cx.globalAlpha=1;
+  // driftwood plank, then the paws gripping it
   box(cx,px-pw/2,y,pw,15,7,'#8a5526');box(cx,px-pw/2,y,pw,11,6,wideT>0&&wideT<3&&Math.sin(t*14)>0?'#ffd84d':'#d99a55');
   cx.strokeStyle='#8a5526';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(px-pw/2+12,y+5);cx.lineTo(px-10,y+4);cx.moveTo(px+6,y+7);cx.lineTo(px+pw/2-14,y+6);cx.stroke();
-  for(const s of[-1,1]){const q=px+s*arm;cx.fillStyle='#ff5d6c';cx.beginPath();cx.ellipse(q,y+16,11,9,0,0,7);cx.fill();box(cx,q-9,y+3,6,12,3,'#ff5d6c');box(cx,q+3,y+3,6,12,3,'#ff5d6c')}
+  for(const s of[-1,1]){const q=px+s*arm;egg(q,y+12,9.5,8.5,LINE);egg(q,y+12,7.5,6.5,SNOW);line(1.5,'#c9bfb2',()=>{for(const d of[-2.5,2.5]){cx.moveTo(q+d,y+8);cx.lineTo(q+d,y+11)}})}
 }
 function icon(d){
   const{x,y}=d,c=POWER[d.n].c;
@@ -355,7 +370,7 @@ function draw(){
   cx.fillStyle='#04505f66';cx.fillRect(-10,-10,W+20,50);
   bricks.forEach(brick);
   for(const b of bits){cx.globalAlpha=Math.min(1,b.t*2);circ(cx,b.x,b.y,b.r,b.c)}cx.globalAlpha=1;
-  crab();drops.forEach(icon);balls.forEach(pearl);
+  cat();drops.forEach(icon);balls.forEach(pearl);
   cx.textAlign='center';cx.lineJoin='round';cx.strokeStyle='#04505f';cx.fillStyle='#fffbe9';
   cx.font='900 18px Nunito,sans-serif';cx.lineWidth=4;
   for(const p of pops){cx.globalAlpha=Math.min(1,p.t*3);cx.strokeText(p.s,p.x,p.y);cx.fillText(p.s,p.x,p.y)}
